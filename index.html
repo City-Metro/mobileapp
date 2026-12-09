@@ -90,6 +90,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .sheet button{flex:1;border:0;border-radius:999px;padding:12px;font-weight:700;background:var(--blue);color:#fff}.sheet button.o{background:#eef1f6;color:var(--ink)}
 .al{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 2px 10px rgba(16,21,31,.06)}.al b{display:block;font-size:17px;margin:6px 0}.al p{color:var(--muted);font-size:15px;line-height:1.4}
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:#e0e7ff;color:#1e3a8a}.pill.major,.pill.critical,.pill.emergency{background:#fee2e2;color:#7f1d1d}.pill.maint{background:#fef3c7;color:#78350f}
+.when{display:flex;gap:8px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}.when select,.when input{font-size:16px;border:0;border-radius:999px;background:#eef1f6;padding:10px 14px;min-width:0}.when input{flex:1}
+.rec{display:block;width:100%;text-align:left;background:#fff;border:0;border-radius:14px;padding:14px 16px;font-size:16px;box-shadow:0 2px 8px rgba(16,21,31,.06)}.rec small{display:block;color:var(--muted)}.t2{font-size:15px;margin:-2px 0 4px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -118,6 +120,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
         <div class="pf"><i class="d b"></i><input id="toIn" placeholder="To: address, place or station" autocomplete="off" aria-label="To"/></div>
         <button class="ib swap" id="swapBtn" aria-label="Swap"></button>
       </div>
+      <div class="when"><select id="whenMode" aria-label="When"><option value="now">Leave now</option><option value="leave">Leave at</option><option value="arrive">Arrive by</option></select><input type="datetime-local" id="whenTime" aria-label="Date and time" hidden/></div>
       <div id="sugg"></div><div id="results" class="pad"></div>
     </section>
     <section class="page" id="page-map" style="overflow:hidden;background:#e9ecf1"><canvas id="mapc" style="width:100%;height:100%;touch-action:none;display:block"></canvas>
@@ -192,7 +195,7 @@ function navTo(page,push=true){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.p===page));
   $('page-'+page).classList.add('active');current=page;
-  if(page==='map')mapShow();if(page==='alerts')loadAlerts();if(page==='plan')loadNet().catch(()=>{});
+  if(page==='map')mapShow();if(page==='alerts')loadAlerts();if(page==='plan'){loadNet().catch(()=>{});showRecents()}
   if(push)history.pushState({page},'','?page='+page);
 }
 window.addEventListener('popstate',e=>navTo(e.state?.page||'home',false));
@@ -291,6 +294,17 @@ function suggest(q){q=q.trim();if(!q||!NET)return[];const out=[],m=q.match(/^(\d
   return out.sort((a,b)=>a.sc-b.sc).slice(0,7)}
 function nearest(x,y){let b=null,d=1e9;for(const t of NET.stations){if(!t.lines.length)continue;const k=Math.hypot(t.x-x,t.y-y);if(k<d){d=k;b=t}}
   const mi=d/NET.settings.px_per_mile;return{st:b,miles:mi,sec:Math.round(mi/NET.settings.walk_mph*3600)}}
+const W={mode:'now',t:null},clock=ms=>new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+function setWhen(){const m=$('whenMode').value,i=$('whenTime');i.hidden=m==='now';
+  if(m!=='now'&&!i.value)i.value=new Date(Date.now()+36e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+  W.mode=m;W.t=new Date(i.value).getTime()||null;go()}
+$('whenMode').onchange=$('whenTime').onchange=setWhen;
+const recents=()=>{try{return JSON.parse(localStorage.getItem('cm_recent'))||[]}catch{return[]}};
+function saveRecent(){const keep=({name,x,y,sid})=>({name,x,y,sid}),r=[{from:keep(PL.from),to:keep(PL.to)},...recents().filter(t=>!(t.from.name===PL.from.name&&t.to.name===PL.to.name))].slice(0,5);
+  try{localStorage.setItem('cm_recent',JSON.stringify(r))}catch{}}
+function showRecents(){const r=recents(),box=$('results');if(PL.from&&PL.to||!r.length){if(!PL.from||!PL.to)box.innerHTML='';return}
+  box.innerHTML='<div class="sec"><span style="font-size:17px">Recent trips</span></div>'+r.map((t,i)=>`<button class="rec" data-i="${i}">${esc(t.from.name)} → ${esc(t.to.name)}</button>`).join('');
+  box.querySelectorAll('.rec').forEach(b=>b.onclick=()=>{const t=r[b.dataset.i];PL.from=t.from;PL.to=t.to;$('fromIn').value=t.from.name;$('toIn').value=t.to.name;go()})}
 const mins=sec=>Math.max(1,Math.round(sec/60));
 /* ═════ Trip planner ═════ */
 const PL={from:null,to:null};let SHOW=null;
@@ -312,13 +326,13 @@ async function go(){
     const cards=Object.entries(d.routes).filter(([,r])=>r.found&&!r.same_as).map(([k,r],i)=>{
       const walk=(p,st,out)=>p.sid||p.sec<15?null:{type:'walk',seconds:p.sec,miles:p.miles,from:out?{name:st.name,x:st.x,y:st.y}:{name:PL.from.name,x:PL.from.x,y:PL.from.y},to:out?{name:PL.to.name,x:PL.to.x,y:PL.to.y}:{name:st.name,x:st.x,y:st.y},points:out?[[st.x,st.y],[PL.to.x,PL.to.y]]:[[PL.from.x,PL.from.y],[st.x,st.y]]};
       const legs=[walk(A,A.st,false),...r.legs,walk(B,B.st,true)].filter(Boolean);
-      const total=legs.reduce((a,l)=>a+l.seconds,0)+r.waitSeconds,wk=legs.filter(l=>l.type==='walk').reduce((a,l)=>a+l.seconds,0);
+      const total=legs.reduce((a,l)=>a+l.seconds,0)+r.waitSeconds,start=W.mode==='now'?Date.now():W.mode==='leave'?(W.t||Date.now()):(W.t||Date.now())-total*1000,wk=legs.filter(l=>l.type==='walk').reduce((a,l)=>a+l.seconds,0);
       const chips=legs.map(l=>l.type==='walk'?'<span class="chip" style="background:#9aa3b2">Walk</span>':`<span class="chip" style="background:${esc(d.lines[l.line_id]?.color||'#444')};color:${esc(d.lines[l.line_id]?.text_color||'#fff')}">${esc(d.lines[l.line_id]?.name||l.line_id)}</span>`).join('<span style="color:#9aa3b2">›</span>');
       const steps=legs.map(l=>l.type==='walk'?`<li>Walk ${mins(l.seconds)} min<small>${esc(l.from.name)} to ${esc(l.to.name)}</small></li>`
         :`<li>Ride ${esc(d.lines[l.line_id]?.name||l.line_id)}, ${mins(l.seconds)} min<small>${esc(l.from.name)} to ${esc(l.to.name)} · ${l.stops.length-1} stop${l.stops.length>2?'s':''}${l.headsign?' · toward '+esc(l.headsign):''}</small></li>`).join('');
       window['_r'+i]={legs,lines:d.lines};
-      return`<details class="rt"${i===0?' open':''}><summary><div class="t">${mins(total)} min</div><div class="m">${names[k]} · ${r.transfers} transfer${r.transfers===1?'':'s'} · ${mins(wk)} min walking</div><div class="chips">${chips}</div></summary><ol>${steps}</ol><button class="map" onclick="showRoute(${i})">Show on map</button></details>`}).join('');
-    res.innerHTML=cards||'<div class="empty">No route found.</div>'}
+      return`<details class="rt"${i===0?' open':''}><summary><div class="t">${mins(total)} min</div><div class="t2">${clock(start)} → ${clock(start+total*1000)}</div><div class="m">${names[k]} · ${r.transfers} transfer${r.transfers===1?'':'s'} · ${mins(wk)} min walking</div><div class="chips">${chips}</div></summary><ol>${steps}</ol><button class="map" onclick="showRoute(${i})">Show on map</button></details>`}).join('');
+    res.innerHTML=(cards||'<div class="empty">No route found.</div>')+(cards&&W.mode!=='now'?'<p class="foot">Times are estimates from travel times. They do not use a timetable.</p>':'');if(cards)saveRecent()}
   catch(e){res.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 function showRoute(i){SHOW=window['_r'+i];navTo('map')}
 /* ═════ Map (drawn on a canvas) ═════ */
