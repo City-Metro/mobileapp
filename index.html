@@ -117,6 +117,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .arr small{display:block;color:var(--muted);font-size:12px}
 html{-webkit-text-size-adjust:100%;overscroll-behavior:none}button,a,select,summary{touch-action:manipulation}.tab,.ib,.mi,.sv,.seg button{min-height:44px}
 @media (max-width:360px){.hello{font-size:26px}.se b{font-size:30px}.sv .rn{font-size:28px;min-width:54px}}
+.lm.row{width:42px;height:42px}.lm.pg{width:56px;height:56px}.lm.img{background:none!important}.lc .big{line-height:0}
 </style>
 </head>
 <body>
@@ -260,15 +261,14 @@ async function loadStatus(){
   try{
     const[s,a]=await Promise.all([fetch(CFG.alertsApi+'/api/status').then(r=>r.json()),fetch(CFG.alertsApi+'/api/announcement').then(r=>r.json()).catch(()=>null)]);
     $('overall').textContent=OVERALL[s.overall]?'· '+OVERALL[s.overall]:'';
-    const all=(s.lineStatuses||[]).filter(l=>!isAccess(l)&&isLine(l));all.forEach(l=>{LINES[l.id]=l.name});
+    const all=(s.lineStatuses||[]).filter(l=>!isAccess(l)&&isLine(l));all.forEach(l=>{LINES[l.id]=l.name;const im=findImg(l);if(im){IMGS[String(l.id).toLowerCase()]=im;IMGS[slugN(l)]=im}});
     $('pager').innerHTML=[...all].sort((x,y)=>(RANK[y.status]||0)-(RANK[x.status]||0)).slice(0,8).map(l=>{
       const bg=l.color||'#444',[lab]=STATUS[l.status]||STATUS.operational;
-      return`<div class="lc" style="background:${esc(bg)};color:${l.text_color||textOn(bg)}"><div class="big">${shortOf(l)}</div><div><div class="nm">${esc(l.name)}</div><div class="sv">${lab}</div></div></div>`}).join('')||'<div class="lc"><div class="nm">No lines to show.</div></div>';
+      return`<div class="lc" style="background:${esc(bg)};color:${l.text_color||textOn(bg)}"><div class="big">${isBus(l)?markOf(l,'pg'):railImg(l,'pg')}</div><div><div class="nm">${esc(isBus(l)?shortOf2(l):l.name)}</div><div class="sv">${lab}</div></div></div>`}).join('')||'<div class="lc"><div class="nm">No lines to show.</div></div>';
     const n=$('pager').children.length;$('dots').innerHTML=Array.from({length:n},(_, i)=>`<i class="${i?'':'on'}"></i>`).join('');
     $('lines').innerHTML=all.map(l=>{
-      const[lab,cls]=STATUS[l.status]||STATUS.operational,img=findImg(l);
-      const ico=img?`<img class="lico" src="${esc(img)}" alt="" data-s="${shortOf(l)}" data-c="${esc(l.color||'#444')}" onerror="badgeFallback(this)"/>`:isBus(l)?`<div class="badge" style="background:${esc(l.color||'#444')}"><svg class="i" viewBox="0 0 24 24" style="width:22px;height:22px">${BUSP}</svg></div>`:`<div class="badge" style="background:${esc(l.color||'#444')}">${shortOf(l)}</div>`;
-      return`<div class="row">${ico}<div class="n">${esc(l.name)}</div><div class="st ${cls}">${lab}</div></div>`}).join('')||'<div class="empty">No lines to show.</div>';
+      const[lab,cls]=STATUS[l.status]||STATUS.operational,ico=isBus(l)?markOf(l,'row'):railImg(l,'row');
+      return`<div class="row">${ico}<div class="n">${esc(isBus(l)?shortOf2(l):l.name)}</div><div class="st ${cls}">${lab}</div></div>`}).join('')||'<div class="empty">No lines to show.</div>';
     $('announce').innerHTML=a?.text?`<div class="banner ${esc(a.type)}"><div><b>${a.type==='critical'?'Critical alert':a.type==='warning'?'Service notice':'Service news'}</b><p>${esc(a.text)}</p></div>${a.link?`<a href="${esc(a.link)}" target="_blank" rel="noopener">Learn more</a>`:''}</div>`:'';
   }catch{$('pager').innerHTML='<div class="lc"><div class="nm">Live status is unavailable right now.</div></div>';$('lines').innerHTML='<div class="empty">Live status is unavailable right now.</div>'}
 }
@@ -399,15 +399,23 @@ const isBus=l=>/bus/i.test(String((l&&(l.type||l.mode||l.kind||l.category))||'')
 const shortOf2=l=>{if(!l)return'';const id=String(l.id||''),nm=String(l.name||'').trim();
   if(isBus(l)){const n=/^\d+[a-z]?$/i.test(id)?id:(nm.match(/\d+[a-z]?/i)||[])[0];return n?'Line '+n.toUpperCase():nm}return nm};
 const lname=(l,id)=>l?shortOf2(l):String(id||'');
+const IMGS={};
+const slugN=l=>String(l.name||l.id||'').trim().toLowerCase().replace(/\s*\(.*\)\s*$/,'').replace(/^(line|route)\s+/,'').replace(/\s+(line|route)\b.*$/,'').trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+function railUrls(l){const out=[],ids=[...new Set([String(l.id||'').toLowerCase(),slugN(l)].filter(Boolean))];
+  ids.forEach(i=>out.push('https://citymetro.xyz/img/lines/'+encodeURIComponent(i)+'.svg','https://citymetro.xyz/img/lines/'+encodeURIComponent(i)+'.png'));
+  ids.forEach(i=>IMGS[i]&&out.push(IMGS[i]));
+  try{if(l.image_url)out.push(new URL(l.image_url,'https://trip-planner.citymetro.xyz/').href)}catch{}
+  return[...new Set(out)]}
+function railImg(l,cls=''){const u=railUrls(l);return`<img class="lm img ${cls}" src="${esc(u[0])}" data-q="${esc(u.slice(1).join('|'))}" data-c="${esc(l.color||'#444')}" alt="${esc(l.name||'')}" onerror="nextImg(this)"/>`}
+function nextImg(el){const q=(el.dataset.q||'').split('|').filter(Boolean);
+  if(q.length){el.dataset.q=q.slice(1).join('|');el.src=q[0];return}
+  const d=document.createElement('span');d.className=el.className.replace('img','');d.style.background=el.dataset.c;d.innerHTML=`<svg class="i" viewBox="0 0 24 24" style="color:#fff">${TRAINP}</svg>`;el.replaceWith(d)}
 function markOf(l,cls=''){if(!l)return'';const bg=esc(l.color||'#444'),fg=esc(l.text_color||'#fff');
   if(isBus(l))return`<span class="lm ${cls}" style="background:${bg};color:${fg}"><svg class="i" viewBox="0 0 24 24">${BUSP}</svg></span>`;
-  const t=String(l.name||'').replace(/\s*(line|route)\s*/i,'').trim();
-  return`<span class="lm ${cls}" style="background:${bg};color:${fg}">${t.length<=2?esc(t.toUpperCase()):`<svg class="i" viewBox="0 0 24 24">${TRAINP}</svg>`}</span>`}
+  return railImg(l,cls)}
 const iniOf=n=>{const x=String(n||'').replace(/\s*(line|route)\s*/i,'').trim();return(/\d/.test(x)?x.match(/\d+[a-z]?/i)[0]:x.split(/\s+/).map(w=>w[0]).join('').slice(0,2)).toUpperCase()};
 const mk=(n,c,t)=>`<span class="lm" style="background:${esc(c||'#444')};color:${esc(t||'#fff')}">${esc(iniOf(n))}</span>`;
-function lineMark(id){const l=NET.lineById[id];if(!l)return'';let src='';try{if(l.image_url)src=new URL(l.image_url,'https://trip-planner.citymetro.xyz/').href}catch{}
-  const t=String(l.name||'').replace(/\s*(line|route)\s*/i,'').trim();
-  return src&&!isBus(l)?`<img class="lm img" src="${esc(src)}" alt="${esc(l.name)}" data-s="${t.length<=2?esc(t.toUpperCase()):''}" data-c="${esc(l.color||'#444')}" onerror="badgeFallback(this)"/>`:markOf(l)}
+function lineMark(id){return markOf(NET.lineById[id])}
 const badgesFor=t=>`<div class="lms">${t.lines.slice(0,4).map(lineMark).join('')}${t.lines.length>4?`<span class="lm more">+${t.lines.length-4}</span>`:''}</div>`;
 const badgesForOld=t=>t.lines.map(id=>{const l=NET.lineById[id];return l?`<span class="chip" style="background:${esc(l.color)};color:${esc(l.text_color||'#fff')}">${esc(l.name.replace(/\s*line\s*/i,'').slice(0,4))}</span>`:''}).join('');
 function dragNear(){const h=$('near').querySelector('.handle');let y0=null;
