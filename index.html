@@ -113,6 +113,10 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .dk h1{font-size:32px;letter-spacing:-.02em;margin-bottom:12px}.dk p{font-size:18px;opacity:.9;line-height:1.5}.dk ol{text-align:left;margin:24px 0 24px 26px;font-size:17px;line-height:1.7}.dk b{color:#9ec0ff}
 .dkb{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.dkb a{color:#fff;text-decoration:none;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;padding:13px 22px;font-weight:700}.dkb a.dkp{background:#d4702b;border-color:#d4702b}
 #dk\47o,#dkGo{margin-top:22px;background:none;border:0;color:#cfe0ff;text-decoration:underline;font-size:15px}
+.lm svg{width:17px;height:17px}.lm.xl svg{width:24px;height:24px}.sv .rn small{display:block;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;line-height:1}
+.arr small{display:block;color:var(--muted);font-size:12px}
+html{-webkit-text-size-adjust:100%;overscroll-behavior:none}button,a,select,summary{touch-action:manipulation}.tab,.ib,.mi,.sv,.seg button{min-height:44px}
+@media (max-width:360px){.hello{font-size:26px}.se b{font-size:30px}.sv .rn{font-size:28px;min-width:54px}}
 </style>
 </head>
 <body>
@@ -263,7 +267,7 @@ async function loadStatus(){
     const n=$('pager').children.length;$('dots').innerHTML=Array.from({length:n},(_, i)=>`<i class="${i?'':'on'}"></i>`).join('');
     $('lines').innerHTML=all.map(l=>{
       const[lab,cls]=STATUS[l.status]||STATUS.operational,img=findImg(l);
-      const ico=img?`<img class="lico" src="${esc(img)}" alt="" data-s="${shortOf(l)}" data-c="${esc(l.color||'#444')}" onerror="badgeFallback(this)"/>`:`<div class="badge" style="background:${esc(l.color||'#444')}">${shortOf(l)}</div>`;
+      const ico=img?`<img class="lico" src="${esc(img)}" alt="" data-s="${shortOf(l)}" data-c="${esc(l.color||'#444')}" onerror="badgeFallback(this)"/>`:isBus(l)?`<div class="badge" style="background:${esc(l.color||'#444')}"><svg class="i" viewBox="0 0 24 24" style="width:22px;height:22px">${BUSP}</svg></div>`:`<div class="badge" style="background:${esc(l.color||'#444')}">${shortOf(l)}</div>`;
       return`<div class="row">${ico}<div class="n">${esc(l.name)}</div><div class="st ${cls}">${lab}</div></div>`}).join('')||'<div class="empty">No lines to show.</div>';
     $('announce').innerHTML=a?.text?`<div class="banner ${esc(a.type)}"><div><b>${a.type==='critical'?'Critical alert':a.type==='warning'?'Service notice':'Service news'}</b><p>${esc(a.text)}</p></div>${a.link?`<a href="${esc(a.link)}" target="_blank" rel="noopener">Learn more</a>`:''}</div>`:'';
   }catch{$('pager').innerHTML='<div class="lc"><div class="nm">Live status is unavailable right now.</div></div>';$('lines').innerHTML='<div class="empty">Live status is unavailable right now.</div>'}
@@ -366,9 +370,9 @@ async function go(){
       const walk=(p,st,out)=>p.sid||p.sec<15?null:{type:'walk',seconds:p.sec,miles:p.miles,from:out?{name:st.name,x:st.x,y:st.y}:{name:PL.from.name,x:PL.from.x,y:PL.from.y},to:out?{name:PL.to.name,x:PL.to.x,y:PL.to.y}:{name:st.name,x:st.x,y:st.y},points:out?[[st.x,st.y],[PL.to.x,PL.to.y]]:[[PL.from.x,PL.from.y],[st.x,st.y]]};
       const legs=[walk(A,A.st,false),...r.legs,walk(B,B.st,true)].filter(Boolean);
       const total=legs.reduce((a,l)=>a+l.seconds,0)+r.waitSeconds,start=W.mode==='now'?Date.now():W.mode==='leave'?(W.t||Date.now()):(W.t||Date.now())-total*1000,wk=legs.filter(l=>l.type==='walk').reduce((a,l)=>a+l.seconds,0);
-      const chips=legs.map(l=>l.type==='walk'?'<span class="chip" style="background:#9aa3b2">Walk</span>':`<span class="chip" style="background:${esc(d.lines[l.line_id]?.color||'#444')};color:${esc(d.lines[l.line_id]?.text_color||'#fff')}">${esc(d.lines[l.line_id]?.name||l.line_id)}</span>`).join('<span style="color:#9aa3b2">›</span>');
+      const chips=legs.map(l=>l.type==='walk'?'<span class="chip" style="background:#9aa3b2">Walk</span>':`<span class="chip" style="background:${esc(d.lines[l.line_id]?.color||'#444')};color:${esc(d.lines[l.line_id]?.text_color||'#fff')}">${esc(lname(d.lines[l.line_id],l.line_id))}</span>`).join('<span style="color:#9aa3b2">›</span>');
       const steps=legs.map(l=>l.type==='walk'?`<li>Walk ${mins(l.seconds)} min<small>${esc(l.from.name)} to ${esc(l.to.name)}</small></li>`
-        :`<li>Ride ${esc(d.lines[l.line_id]?.name||l.line_id)}, ${mins(l.seconds)} min<small>${esc(l.from.name)} to ${esc(l.to.name)} · ${l.stops.length-1} stop${l.stops.length>2?'s':''}${l.headsign?' · toward '+esc(l.headsign):''}</small></li>`).join('');
+        :`<li>Ride ${esc(lname(d.lines[l.line_id],l.line_id))}, ${mins(l.seconds)} min<small>${esc(l.from.name)} to ${esc(l.to.name)} · ${l.stops.length-1} stop${l.stops.length>2?'s':''}${l.headsign?' · toward '+esc(l.headsign):''}</small></li>`).join('');
       window['_r'+i]={legs,lines:d.lines};
       return`<details class="rt"${i===0?' open':''}><summary><div class="t">${mins(total)} min</div><div class="t2">${clock(start)} → ${clock(start+total*1000)}</div><div class="m">${names[k]} · ${r.transfers} transfer${r.transfers===1?'':'s'} · ${mins(wk)} min walking</div><div class="chips">${chips}</div></summary><ol>${steps}</ol><button class="map" onclick="showRoute(${i})">Show on map</button></details>`}).join('');
     res.innerHTML=(cards||'<div class="empty">No route found.</div>')+(cards&&W.mode!=='now'?'<p class="foot">Times are estimates from travel times. They do not use a timetable.</p>':'');if(cards)saveRecent()}
@@ -390,10 +394,20 @@ async function mapShow(){
   clearInterval(vt);if(SHOW){pollVeh();vt=setInterval(()=>{if($('page-map').classList.contains('active')&&!document.hidden)pollVeh()},10000)}}
 let PIN=null,vt=null;
 async function pollVeh(){try{NET.vehicles=await jget('/api/live');draw()}catch{}}
+const BUSP='<rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M7 20v-3M17 20v-3"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/>',TRAINP='<rect x="6" y="3" width="12" height="15" rx="3"/><path d="M6 11h12M9 21l2-3M15 21l-2-3"/>';
+const isBus=l=>/bus/i.test(String((l&&(l.type||l.mode||l.kind||l.category))||''));
+const shortOf2=l=>{if(!l)return'';const id=String(l.id||''),nm=String(l.name||'').trim();
+  if(isBus(l)){const n=/^\d+[a-z]?$/i.test(id)?id:(nm.match(/\d+[a-z]?/i)||[])[0];return n?'Line '+n.toUpperCase():nm}return nm};
+const lname=(l,id)=>l?shortOf2(l):String(id||'');
+function markOf(l,cls=''){if(!l)return'';const bg=esc(l.color||'#444'),fg=esc(l.text_color||'#fff');
+  if(isBus(l))return`<span class="lm ${cls}" style="background:${bg};color:${fg}"><svg class="i" viewBox="0 0 24 24">${BUSP}</svg></span>`;
+  const t=String(l.name||'').replace(/\s*(line|route)\s*/i,'').trim();
+  return`<span class="lm ${cls}" style="background:${bg};color:${fg}">${t.length<=2?esc(t.toUpperCase()):`<svg class="i" viewBox="0 0 24 24">${TRAINP}</svg>`}</span>`}
 const iniOf=n=>{const x=String(n||'').replace(/\s*(line|route)\s*/i,'').trim();return(/\d/.test(x)?x.match(/\d+[a-z]?/i)[0]:x.split(/\s+/).map(w=>w[0]).join('').slice(0,2)).toUpperCase()};
 const mk=(n,c,t)=>`<span class="lm" style="background:${esc(c||'#444')};color:${esc(t||'#fff')}">${esc(iniOf(n))}</span>`;
 function lineMark(id){const l=NET.lineById[id];if(!l)return'';let src='';try{if(l.image_url)src=new URL(l.image_url,'https://trip-planner.citymetro.xyz/').href}catch{}
-  return src?`<img class="lm img" src="${esc(src)}" alt="${esc(l.name)}" data-s="${esc(iniOf(l.name))}" data-c="${esc(l.color||'#444')}" onerror="badgeFallback(this)"/>`:mk(l.name,l.color,l.text_color)}
+  const t=String(l.name||'').replace(/\s*(line|route)\s*/i,'').trim();
+  return src&&!isBus(l)?`<img class="lm img" src="${esc(src)}" alt="${esc(l.name)}" data-s="${t.length<=2?esc(t.toUpperCase()):''}" data-c="${esc(l.color||'#444')}" onerror="badgeFallback(this)"/>`:markOf(l)}
 const badgesFor=t=>`<div class="lms">${t.lines.slice(0,4).map(lineMark).join('')}${t.lines.length>4?`<span class="lm more">+${t.lines.length-4}</span>`:''}</div>`;
 const badgesForOld=t=>t.lines.map(id=>{const l=NET.lineById[id];return l?`<span class="chip" style="background:${esc(l.color)};color:${esc(l.text_color||'#fff')}">${esc(l.name.replace(/\s*line\s*/i,'').slice(0,4))}</span>`:''}).join('');
 function dragNear(){const h=$('near').querySelector('.handle');let y0=null;
@@ -428,8 +442,8 @@ async function renderNear(){
       rows.set(key,{l,t:n.t,d:n.d,eta:ev.length?Math.min(...ev):null,dest:terminal(l.id,dir,NEARDIR)})}});
   const list=[...rows.values()].sort((a,b)=>(a.eta??1e9)-(b.eta??1e9)||a.d-b.d);
   $('svcs').innerHTML=list.map((r,i)=>{const bus=String(r.l.type).toLowerCase()==='bus',nm=NET.lineById[r.l.id]||r.l;
-    const num=String(r.l.name).replace(/\s*(line|route)\s*/i,'').trim().match(/^\d+[a-z]?$/i),
-      lead=bus&&num?`<div class="rn" style="color:${esc(r.l.color||'#d4702b')}">${esc(num[0])}</div>`:bus?`<div class="rn"><span class="lm xl sq" style="background:${esc(r.l.color||'#d4702b')};color:${esc(r.l.text_color||'#fff')}">${esc(iniOf(r.l.name))}</span></div>`:lineMark(r.l.id).replace('class="lm','class="lm xl');
+    const num=String(r.l.id).match(/^\d+[a-z]?$/i)||String(r.l.name).match(/^(?:line\s*|route\s*)?(\d+[a-z]?)$/i),
+      lead=bus&&num?`<div class="rn"><small>Line</small>${esc((num[1]||num[0]).toUpperCase())}</div>`:bus?`<div class="rn">${markOf(r.l,'xl')}</div>`:lineMark(r.l.id).replace('class="lm','class="lm xl');
     return`<button class="sv" data-i="${i}">${lead}<div class="sd"><b>→ ${esc(r.dest||'In service')}</b><small>${esc(r.t.name)} · ${walk(r.d)} min walk</small></div>
       <div class="se"><div>${r.eta?`<b>${r.eta}</b><small>minutes</small>`:'<small>No live<br>vehicle</small>'}</div><i class="kd">${svg(bus?'directions':'lines')}</i></div></button>`}).join('')||'<div class="empty">No services to show here.</div>';
   $('svcs').querySelectorAll('.sv').forEach(b=>b.onclick=()=>openStation(list[b.dataset.i].t))}
@@ -439,8 +453,8 @@ async function openStation(t){
   try{const d=await jget('/api/stations/'+t.id),mph=v=>(v.speed_kmh||30)*.621371;
     const inc=d.incoming.map(v=>({v,eta:Math.max(1,Math.round(Math.hypot(v.x-t.x,v.y-t.y)/NET.settings.px_per_mile/mph(v)*60))})).sort((a,b)=>a.eta-b.eta).slice(0,5);
     const up=d.upcoming.slice(0,3);
-    $('arrs').innerHTML=inc.map(({v,eta})=>`<div class="arr">${mk(v.line_name,v.color,v.text_color)}<span>${esc(v.headsign||'In service')}</span><b>${eta} min</b></div>`).join('')
-      +up.map(u=>`<div class="arr">${mk(u.line_name,u.color,u.text_color)}<span>Scheduled</span><b>${esc(String(u.arrival_time).slice(0,5))}</b></div>`).join('')
+    $('arrs').innerHTML=inc.map(({v,eta})=>`<div class="arr">${markOf(NET.lineById[v.line_id]||{name:v.line_name,color:v.color,text_color:v.text_color})}<span>${esc(v.headsign||'In service')}<small>${esc(lname(NET.lineById[v.line_id],v.line_name))}</small></span><b>${eta} min</b></div>`).join('')
+      +up.map(u=>`<div class="arr">${markOf(NET.lineById[u.line_id]||{name:u.line_name,color:u.color,text_color:u.text_color})}<span>Scheduled<small>${esc(lname(NET.lineById[u.line_id],u.line_name))}</small></span><b>${esc(String(u.arrival_time).slice(0,5))}</b></div>`).join('')
       ||'<small>No arrivals to show right now.</small>'}
   catch{$('arrs').innerHTML='<small>Arrivals are unavailable right now.</small>'}}
 const sheetBtns=()=>'<div><button class="o" onclick="fromMap(\'from\')">From here</button><button onclick="fromMap(\'to\')">Directions</button><button class="o" onclick="imHere()">I\'m here</button></div>';
@@ -458,8 +472,8 @@ function draw(){
   ctx.font='600 12px Helvetica,Arial,sans-serif';const W=c.clientWidth,H=c.clientHeight,vis=NET.stations.map(t=>({t,p:w2s(t.x,t.y)})).filter(o=>o.p[0]>-20&&o.p[1]>-20&&o.p[0]<W+20&&o.p[1]<H+20);
   for(const{p}of vis){ctx.beginPath();ctx.arc(p[0],p[1],Math.min(7,Math.max(3,3.2*MV.k)),0,7);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#10151f';ctx.lineWidth=1.6;ctx.stroke()}
   if(MV.k>.5){const boxes=[];ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.fillStyle='#1c2430';
-    for(const{t,p}of[...vis].sort((a,b)=>b.t.lines.length-a.t.lines.length)){const w=ctx.measureText(t.name).width,bx=[p[0]+8,p[1]-8,w,14];
-      if(boxes.some(o=>bx[0]<o[0]+o[2]+4&&bx[0]+bx[2]+4>o[0]&&bx[1]<o[1]+o[3]&&bx[1]+bx[3]>o[1]))continue;boxes.push(bx);ctx.strokeText(t.name,bx[0],p[1]+4);ctx.fillText(t.name,bx[0],p[1]+4)}}
+    for(const{t,p}of[...vis].sort((a,b)=>b.t.lines.length-a.t.lines.length)){const w=ctx.measureText(t.name).width,bx=[p[0]+8,p[1]-10,w,20];
+      if(boxes.some(o=>bx[0]<o[0]+o[2]+8&&bx[0]+bx[2]+8>o[0]&&bx[1]<o[1]+o[3]&&bx[1]+bx[3]>o[1]))continue;boxes.push(bx);ctx.strokeText(t.name,bx[0],p[1]+4);ctx.fillText(t.name,bx[0],p[1]+4)}}
   if(SHOW)for(const[l,pt,col]of[[SHOW.legs[0],'from','#134590'],[SHOW.legs[SHOW.legs.length-1],'to','#d4702b']]){const p=pt==='from'?l.points[0]:l.points[l.points.length-1],[x,y]=w2s(p[0],p[1]);ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke()}
   for(const v of SHOW?NET.vehicles||[]:[]){const[x,y]=w2s(v.x,v.y);ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fillStyle=v.color||'#444';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke()}
   if(PIN){const[x,y]=w2s(PIN.x,PIN.y);ctx.beginPath();ctx.arc(x,y,16,0,7);ctx.fillStyle='rgba(37,99,235,.2)';ctx.fill();ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fillStyle='#2563eb';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke()}
