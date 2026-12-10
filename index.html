@@ -94,12 +94,20 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .rec{display:block;width:100%;text-align:left;background:#fff;border:0;border-radius:14px;padding:14px 16px;font-size:16px;box-shadow:0 2px 8px rgba(16,21,31,.06)}.rec small{display:block;color:var(--muted)}.t2{font-size:15px;margin:-2px 0 4px;color:var(--ink)}
 .pill-s{position:absolute;top:calc(var(--st) + 12px);left:12px;right:68px;display:flex;align-items:center;gap:12px;background:#fff;border:0;border-radius:999px;padding:15px 20px;font-size:18px;font-weight:700;color:var(--muted);box-shadow:0 2px 12px rgba(0,0,0,.15);text-align:left}
 .mctl{position:absolute;top:calc(var(--st) + 12px);right:12px;display:flex;flex-direction:column;background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.15);overflow:hidden}.mctl button{width:46px;height:46px;border:0;background:none;font-size:22px;border-bottom:1px solid var(--line)}.mctl button:last-child{border:0}
-.near{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -6px 28px rgba(16,21,31,.16);height:236px;overflow:hidden;transition:height .25s}.near.open{height:62%;overflow-y:auto}.near.hide{display:none}
+.near{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -6px 28px rgba(16,21,31,.16);height:340px;overflow:hidden;transition:height .25s}.near.open{height:80%;overflow-y:auto}.near.hide{display:none}
 .near .handle{display:block;width:100%;border:0;background:none;padding:10px}.near .handle span{display:block;width:44px;height:5px;border-radius:3px;background:#c3cbd8;margin:0 auto}.nh{font-weight:700;font-size:18px;padding:0 18px 6px}
 .nr{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid #eef1f6;background:none;padding:13px 20px;text-align:left;font-size:16px}.nr>div:first-child{min-width:0;flex:1}.nr b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nr small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .arr{display:flex;align-items:center;gap:10px;font-size:15px}.arr span:nth-child(2){flex:1}.arr b{font-size:17px}.sheet .arrs{display:flex;flex-direction:column;gap:8px;max-height:30vh;overflow:auto}
 .lms{display:flex;gap:6px;flex:none;align-items:center}.lm{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-weight:700;font-size:13px;object-fit:contain;flex:none}.lm.more{background:#eef1f6;color:var(--muted);width:auto;min-width:30px;padding:0 8px;border-radius:15px}.lms .badge{width:30px;height:30px;font-size:13px}
 .nh{font-size:20px!important;letter-spacing:-.01em;padding-bottom:10px!important}.sheet{border-radius:24px!important}
+.ob{margin:0 14px;display:flex;align-items:center;gap:12px;background:var(--blue);color:#fff;border-radius:22px;padding:12px 16px}.ob small{display:block;opacity:.8;font-size:14px}.ob b{font-size:21px}
+.obi{width:34px}.obi svg{width:26px;height:26px}.obt{flex:1;min-width:0}.obt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.obw{text-align:center;border-left:1px solid rgba(255,255,255,.3);padding-left:14px}.obw b{font-size:15px;display:block}
+.hint{margin:8px 18px 4px;font-size:13px;color:var(--muted);line-height:1.35}
+.seg{display:flex;margin:6px 14px 4px;background:#eef1f6;border-radius:14px;padding:4px}.seg button{flex:1;border:0;background:none;border-radius:11px;padding:10px;font-weight:700;font-size:15px;color:var(--muted)}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.sv{display:flex;align-items:center;gap:14px;width:100%;border:0;border-top:1px solid #eef1f6;background:none;padding:14px 18px;text-align:left}
+.sv .rn{font-size:34px;font-weight:700;min-width:66px;letter-spacing:-.02em}.sv .lm.xl{width:46px;height:46px;font-size:20px;margin:0 10px 0 0}.sd{flex:1;min-width:0}.sd b{display:block;font-size:17px;line-height:1.25}.sd small{color:var(--muted);font-size:14px}
+.se{display:flex;align-items:center;gap:10px;text-align:center}.se b{display:block;font-size:36px;line-height:1;font-weight:600}.se small{display:block;font-size:13px;color:var(--muted)}
+.kd{width:28px;height:28px;border-radius:9px;background:#2a2f3a;color:#fff;display:grid;place-items:center;align-self:flex-start}.kd svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -350,8 +358,8 @@ function showRoute(i){SHOW=window['_r'+i];navTo('map')}
 const MV={x:0,y:0,k:1,ready:false,c:null,ptr:new Map(),moved:0,sel:null};
 const w2s=(x,y)=>[x*MV.k+MV.x,y*MV.k+MV.y];
 function fitMap(pts){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),W=MV.c.clientWidth,H=MV.c.clientHeight,pad=50;
-  const bw=(Math.max(...xs)-Math.min(...xs))||100,bh=(Math.max(...ys)-Math.min(...ys))||100;MV.k=Math.min((W-pad*2)/bw,(H-pad*2-260)/bh,4);
-  MV.x=W/2-(Math.min(...xs)+bw/2)*MV.k;MV.y=(H-260)/2+70-(Math.min(...ys)+bh/2)*MV.k+10;draw()}
+  const bw=(Math.max(...xs)-Math.min(...xs))||100,bh=(Math.max(...ys)-Math.min(...ys))||100;MV.k=Math.min((W-pad*2)/bw,(H-pad*2-360)/bh,4);
+  MV.x=W/2-(Math.min(...xs)+bw/2)*MV.k;MV.y=(H-360)/2+70-(Math.min(...ys)+bh/2)*MV.k+10;draw()}
 async function mapShow(){
   const c=MV.c=$('mapc');
   try{await loadNet()}catch{return}
@@ -372,12 +380,38 @@ function dragNear(){const h=$('near').querySelector('.handle');let y0=null;
   h.onpointerdown=e=>{y0=e.clientY;h.setPointerCapture(e.pointerId)};
   h.onpointerup=e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;const n=$('near');if(d<-25)n.classList.add('open');else if(d>25)n.classList.remove('open');else n.classList.toggle('open')};
   h.onclick=null}
-function renderNear(){
-  const near=NET.stations.filter(t=>t.lines.length).map(t=>({t,d:Math.hypot(t.x-PIN.x,t.y-PIN.y)})).sort((a,b)=>a.d-b.d).slice(0,6);
-  $('near').innerHTML=`<button class="handle" aria-label="Expand or collapse" style="touch-action:none"><span></span></button><div class="nh">Nearby services</div>`+
-    near.map(({t,d})=>`<button class="nr" data-s="${t.id}"><div><b>${esc(t.name)}</b><small>${mins(d/NET.settings.px_per_mile/NET.settings.walk_mph*3600)} min walk</small></div>${badgesFor(t)}</button>`).join('');
+const NEARC=new Map();let NEARDIR='outbound',nearTok=0;
+const stInfo=id=>{const h=NEARC.get(id);if(h&&Date.now()-h.at<10000)return h.p;const p=jget('/api/stations/'+id).catch(()=>null);NEARC.set(id,{at:Date.now(),p});return p};
+function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((p.x-a[0])*dx+(p.y-a[1])*dy)/L)):0;return Math.hypot(p.x-a[0]-t*dx,p.y-a[1]-t*dy)}
+function placeName(){let best=null,d=30;for(const st of STREETS){if(!st.name)continue;for(let i=1;i<st.pts.length;i++){const k=segDist(PIN,st.pts[i-1],st.pts[i]);if(k<d){d=k;best=st.name}}}
+  return best||nearest(PIN.x,PIN.y).st.name}
+function terminal(lineId,dir,tab){
+  let g=NET.segs.filter(x=>x.line_id===lineId&&x.direction===tab);
+  if(g.length){g.sort((a,b)=>a.seq_order-b.seq_order);return NET.stationById(g[g.length-1].to_station_id)?.name}
+  g=NET.segs.filter(x=>x.line_id===lineId).sort((a,b)=>a.seq_order-b.seq_order);if(!g.length)return'';
+  return NET.stationById(tab==='inbound'?g[0].from_station_id:g[g.length-1].to_station_id)?.name||''}
+async function renderNear(){
+  const tok=++nearTok,box=$('near');NET.stationById=id=>NET.stations.find(t=>t.id===id);
+  const near=NET.stations.filter(t=>t.lines.length).map(t=>({t,d:Math.hypot(t.x-PIN.x,t.y-PIN.y)})).sort((a,b)=>a.d-b.d).slice(0,3);
+  const walk=d=>mins(d/NET.settings.px_per_mile/NET.settings.walk_mph*3600);
+  box.innerHTML=`<button class="handle" aria-label="Expand or collapse" style="touch-action:none"><span></span></button>
+    <div class="ob"><div class="obi">${svg('map')}</div><div class="obt"><small>Options near</small><b>${esc(placeName())}</b></div><div class="obw"><span>${svg('directions')}</span><b>${walk(near[0].d)} min</b></div></div>
+    <p class="hint">Tap the map to move your location. Tap a service for its arrivals.</p>
+    <div class="seg"><button data-d="outbound">Outbound</button><button data-d="inbound">Inbound</button></div><div id="svcs"><div class="empty">Loading services…</div></div>`;
   dragNear();
-  $('near').querySelectorAll('.nr').forEach(b=>b.onclick=()=>{const t=NET.stations.find(x=>x.id==b.dataset.s);MV.k=Math.max(MV.k,1.1);MV.x=MV.c.clientWidth/2-t.x*MV.k;MV.y=(MV.c.clientHeight-260)/2+40-t.y*MV.k;openStation(t)})}
+  box.querySelectorAll('.seg button').forEach(b=>{b.classList.toggle('on',b.dataset.d===NEARDIR);b.onclick=()=>{NEARDIR=b.dataset.d;renderNear()}});
+  const info=await Promise.all(near.map(n=>stInfo(n.t.id)));if(tok!==nearTok)return;
+  const rows=new Map(),mph=v=>(v.speed_kmh||30)*.621371;
+  near.forEach((n,i)=>{const d=info[i];if(!d||!d.lines)return;
+    for(const l of d.lines){const dir=l.direction||'both';if(dir!=='both'&&dir!==NEARDIR)continue;const key=l.id+'|'+NEARDIR;if(rows.has(key))continue;
+      const ev=(d.incoming||[]).filter(v=>v.line_id===l.id&&(v.direction==='both'||!v.direction||v.direction===NEARDIR)).map(v=>Math.max(1,Math.round(Math.hypot(v.x-n.t.x,v.y-n.t.y)/NET.settings.px_per_mile/mph(v)*60)));
+      rows.set(key,{l,t:n.t,d:n.d,eta:ev.length?Math.min(...ev):null,dest:terminal(l.id,dir,NEARDIR)})}});
+  const list=[...rows.values()].sort((a,b)=>(a.eta??1e9)-(b.eta??1e9)||a.d-b.d);
+  $('svcs').innerHTML=list.map((r,i)=>{const bus=String(r.l.type).toLowerCase()==='bus',nm=NET.lineById[r.l.id]||r.l;
+    const lead=bus?`<div class="rn" style="color:${esc(r.l.color||'#d4702b')}">${esc(String(r.l.name).replace(/\s*(line|route)\s*/i,'').trim())}</div>`:lineMark(r.l.id).replace('class="lm','class="lm xl');
+    return`<button class="sv" data-i="${i}">${lead}<div class="sd"><b>→ ${esc(r.dest||'In service')}</b><small>${esc(r.t.name)} · ${walk(r.d)} min walk</small></div>
+      <div class="se"><div>${r.eta?`<b>${r.eta}</b><small>minutes</small>`:'<small>No live<br>vehicle</small>'}</div><i class="kd">${svg(bus?'directions':'lines')}</i></div></button>`}).join('')||'<div class="empty">No services to show here.</div>';
+  $('svcs').querySelectorAll('.sv').forEach(b=>b.onclick=()=>openStation(list[b.dataset.i].t))}
 async function openStation(t){
   MV.sel={name:t.name,x:t.x,y:t.y,sid:t.id};draw();$('near').classList.add('hide');
   const sh=$('sheet');sh.hidden=false;sh.innerHTML=`<b>${esc(t.name)}</b>${badgesFor(t)}<div class="arrs" id="arrs"><small>Loading arrivals…</small></div>${sheetBtns()}`;
@@ -423,7 +457,7 @@ function tapMap(sx,sy){
   const wx=(sx-MV.x)/MV.k,wy=(sy-MV.y)/MV.k;let hit=null,d=22/MV.k;
   for(const t of NET.stations){const k=Math.hypot(t.x-wx,t.y-wy);if(k<d){d=k;hit=t}}
   if(hit)return openStation(hit);
-  MV.sel={name:'Dropped pin',x:wx,y:wy};draw();$('near').classList.add('hide');const sh=$('sheet');sh.hidden=false;sh.innerHTML=`<b>Selected spot</b>${sheetBtns()}`}
+  PIN={x:wx,y:wy};MV.sel=null;draw();renderNear()}
 function fromMap(f){const it={...MV.sel};$('near').classList.remove('hide');PL[f]=it;$(f+'In').value=it.name;MV.sel=null;$('sheet').hidden=true;SHOW=null;navTo('plan');go()}
 /* ═════ Alerts (from the alerts API) ═════ */
 async function loadAlerts(){
