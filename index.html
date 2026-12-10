@@ -94,7 +94,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .rec{display:block;width:100%;text-align:left;background:#fff;border:0;border-radius:14px;padding:14px 16px;font-size:16px;box-shadow:0 2px 8px rgba(16,21,31,.06)}.rec small{display:block;color:var(--muted)}.t2{font-size:15px;margin:-2px 0 4px;color:var(--ink)}
 .pill-s{position:absolute;top:calc(var(--st) + 12px);left:12px;right:68px;display:flex;align-items:center;gap:12px;background:#fff;border:0;border-radius:999px;padding:15px 20px;font-size:18px;font-weight:700;color:var(--muted);box-shadow:0 2px 12px rgba(0,0,0,.15);text-align:left}
 .mctl{position:absolute;top:calc(var(--st) + 12px);right:12px;display:flex;flex-direction:column;background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.15);overflow:hidden}.mctl button{width:46px;height:46px;border:0;background:none;font-size:22px;border-bottom:1px solid var(--line)}.mctl button:last-child{border:0}
-.near{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -6px 28px rgba(16,21,31,.16);height:340px;overflow:hidden;transition:height .25s}.near.open{height:80%;overflow-y:auto}.near.hide{display:none}
+.near{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -6px 28px rgba(16,21,31,.16);height:50%;min-height:330px;overflow:hidden;transition:height .25s}.near{display:flex;flex-direction:column}.near.open{height:86%}.near>.handle,.near>.ob,.near>.hint,.near>.seg{flex:none}#svcs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}.sv .rn{min-width:60px;max-width:84px;white-space:nowrap}.lm.sq{border-radius:12px;width:52px}.sd b{overflow-wrap:anywhere}.near.hide{display:none}
 .near .handle{display:block;width:100%;border:0;background:none;padding:10px}.near .handle span{display:block;width:44px;height:5px;border-radius:3px;background:#c3cbd8;margin:0 auto}.nh{font-weight:700;font-size:18px;padding:0 18px 6px}
 .nr{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid #eef1f6;background:none;padding:13px 20px;text-align:left;font-size:16px}.nr>div:first-child{min-width:0;flex:1}.nr b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nr small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .arr{display:flex;align-items:center;gap:10px;font-size:15px}.arr span:nth-child(2){flex:1}.arr b{font-size:17px}.sheet .arrs{display:flex;flex-direction:column;gap:8px;max-height:30vh;overflow:auto}
@@ -108,6 +108,11 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .sv .rn{font-size:34px;font-weight:700;min-width:66px;letter-spacing:-.02em}.sv .lm.xl{width:46px;height:46px;font-size:20px;margin:0 10px 0 0}.sd{flex:1;min-width:0}.sd b{display:block;font-size:17px;line-height:1.25}.sd small{color:var(--muted);font-size:14px}
 .se{display:flex;align-items:center;gap:10px;text-align:center}.se b{display:block;font-size:36px;line-height:1;font-weight:600}.se small{display:block;font-size:13px;color:var(--muted)}
 .kd{width:28px;height:28px;border-radius:9px;background:#2a2f3a;color:#fff;display:grid;place-items:center;align-self:flex-start}.kd svg{width:16px;height:16px}
+#desk{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;color:#fff;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.18),transparent 30%),repeating-conic-gradient(from 0deg at 50% 50%,#1f5fcc 0 6deg,#0c2f6b 6deg 12deg)}
+#desk[hidden]{display:none}.dk{max-width:560px;text-align:center;background:rgba(8,20,48,.82);border-radius:28px;padding:40px 36px;backdrop-filter:blur(6px)}
+.dk h1{font-size:32px;letter-spacing:-.02em;margin-bottom:12px}.dk p{font-size:18px;opacity:.9;line-height:1.5}.dk ol{text-align:left;margin:24px 0 24px 26px;font-size:17px;line-height:1.7}.dk b{color:#9ec0ff}
+.dkb{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.dkb a{color:#fff;text-decoration:none;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;padding:13px 22px;font-weight:700}.dkb a.dkp{background:#d4702b;border-color:#d4702b}
+#dk\47o,#dkGo{margin-top:22px;background:none;border:0;color:#cfe0ff;text-decoration:underline;font-size:15px}
 </style>
 </head>
 <body>
@@ -168,6 +173,16 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
   </main>
   <nav class="tabbar" id="tabbar"></nav>
 </div>
+<div id="desk" hidden>
+  <div class="dk">
+    <div class="mlogo"><img src="icons/logo.png" onerror="this.onerror=null;this.src='icons/icon-192.png'" alt=""/>City <i>Metro</i></div>
+    <h1>The City Metro app is made for your phone</h1>
+    <p>Check live service, plan trips and find your nearest stops, wherever you are.</p>
+    <ol><li>Open <b id="dkUrl"></b> in the browser on your phone.</li><li>Tap <b>Share</b> (iPhone) or <b>⋮</b> (Android), then <b>Add to Home Screen</b>.</li></ol>
+    <div class="dkb"><a class="dkp" href="https://trip-planner.citymetro.xyz">Use the trip planner on the web</a><a href="https://citymetro.xyz">City Metro website</a></div>
+    <button id="dkGo">Continue to the app anyway</button>
+  </div>
+</div>
 <aside class="menu" id="menu" aria-label="Menu">
   <button class="ib" onclick="menu(false)" aria-label="Close" id="menuClose"></button>
   <div class="mlogo"><img src="icons/logo.png" onerror="this.onerror=null;this.src='icons/icon-192.png'" alt=""/>City <i>Metro</i></div>
@@ -205,6 +220,11 @@ const MENU=[['brickpass','BrickPass','brickpass'],['plan','Trip planner','direct
 $('mlist').innerHTML=MENU.map(m=>m==='-'?'<div class="mhr"></div>':/^(https?|tel):/.test(m[0])
  ?`<a class="mi" href="${m[0]}"${m[0][0]=='h'?' target="_blank" rel="noopener"':''}>${svg(m[2])}${m[1]}</a>`
  :`<button class="mi" onclick="navTo('${m[0]}')">${svg(m[2])}${m[1]}</button>`).join('');
+/* desktop visitors get a landing page; installed phone apps never do */
+(()=>{const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(standalone||sessionStorage.getItem('cm_desk')||!matchMedia('(min-width: 900px) and (pointer: fine)').matches)return;
+  $('dkUrl').textContent=location.host;$('desk').hidden=false;
+  $('dkGo').onclick=()=>{sessionStorage.setItem('cm_desk','1');$('desk').hidden=true}})();
 const h=new Date().getHours();$('hello').textContent='Good '+(h<12?'morning':h<18?'afternoon':'evening');
 let current='home';
 function menu(o){$('menu').classList.toggle('open',o)}
@@ -408,7 +428,8 @@ async function renderNear(){
       rows.set(key,{l,t:n.t,d:n.d,eta:ev.length?Math.min(...ev):null,dest:terminal(l.id,dir,NEARDIR)})}});
   const list=[...rows.values()].sort((a,b)=>(a.eta??1e9)-(b.eta??1e9)||a.d-b.d);
   $('svcs').innerHTML=list.map((r,i)=>{const bus=String(r.l.type).toLowerCase()==='bus',nm=NET.lineById[r.l.id]||r.l;
-    const lead=bus?`<div class="rn" style="color:${esc(r.l.color||'#d4702b')}">${esc(String(r.l.name).replace(/\s*(line|route)\s*/i,'').trim())}</div>`:lineMark(r.l.id).replace('class="lm','class="lm xl');
+    const num=String(r.l.name).replace(/\s*(line|route)\s*/i,'').trim().match(/^\d+[a-z]?$/i),
+      lead=bus&&num?`<div class="rn" style="color:${esc(r.l.color||'#d4702b')}">${esc(num[0])}</div>`:bus?`<div class="rn"><span class="lm xl sq" style="background:${esc(r.l.color||'#d4702b')};color:${esc(r.l.text_color||'#fff')}">${esc(iniOf(r.l.name))}</span></div>`:lineMark(r.l.id).replace('class="lm','class="lm xl');
     return`<button class="sv" data-i="${i}">${lead}<div class="sd"><b>→ ${esc(r.dest||'In service')}</b><small>${esc(r.t.name)} · ${walk(r.d)} min walk</small></div>
       <div class="se"><div>${r.eta?`<b>${r.eta}</b><small>minutes</small>`:'<small>No live<br>vehicle</small>'}</div><i class="kd">${svg(bus?'directions':'lines')}</i></div></button>`}).join('')||'<div class="empty">No services to show here.</div>';
   $('svcs').querySelectorAll('.sv').forEach(b=>b.onclick=()=>openStation(list[b.dataset.i].t))}
