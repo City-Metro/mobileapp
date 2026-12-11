@@ -123,6 +123,12 @@ html{-webkit-text-size-adjust:100%;overscroll-behavior:none}button,a,select,summ
 .bal{font-size:44px;font-weight:700;letter-spacing:-.02em}.bn{color:var(--muted);font-size:14px}.bm{color:#065f46;background:#d1fae5;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}.bm.e{color:#991b1b;background:#fee2e2}
 .rch{display:inline-flex;align-items:center;gap:7px;background:#f1f4f9;border-radius:999px;padding:4px 12px 4px 4px;font-size:15px}.rch.walk{padding:7px 12px;color:var(--muted);font-weight:600}.lm.sm{width:28px;height:28px}
 #lines{margin-bottom:28px!important}
+.jcard{background:#fff;border-radius:26px;padding:26px 22px;box-shadow:0 2px 14px rgba(16,21,31,.08);text-align:center}.jic{display:grid;place-items:center;margin-bottom:16px}.jic .lm{width:84px;height:84px}.jic .lm svg{width:44px;height:44px}.jw{width:84px;height:84px;border-radius:50%;background:#eef1f6;display:grid;place-items:center}.jw svg{width:44px;height:44px}
+.jcard h2{font-size:28px;letter-spacing:-.02em;margin-bottom:8px}.jcard p{color:var(--muted);font-size:17px;line-height:1.4}.jst{text-align:left;margin-top:16px;border-top:1px solid var(--line);padding-top:6px}.jst li{list-style:none;padding:8px 0 8px 22px;position:relative;font-size:16px}.jst li:before{content:"";position:absolute;left:2px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--blue)}
+.jprog{height:6px;border-radius:3px;background:#dfe5ee;overflow:hidden}.jprog i{display:block;height:100%;background:var(--blue);transition:width .25s}.jn{display:flex;gap:10px}.jn .bb{flex:1;padding:16px;font-size:17px}
+.jdone{text-align:center;padding-top:10px}.jck{width:110px;height:110px;border-radius:50%;background:#4a9f52;color:#fff;display:grid;place-items:center;margin:20px auto}.jck svg{width:56px;height:56px;stroke-width:3}.jdone h1{font-size:38px;letter-spacing:-.02em;margin-bottom:8px}.jdone p{color:var(--muted);font-size:18px}
+.jstat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}.jstat div{background:#fff;border-radius:18px;padding:16px 6px}.jstat b{display:block;font-size:34px}.jstat small{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+#jbk{position:absolute;top:calc(var(--st) + 70px);left:12px;z-index:5;border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:700;padding:12px 18px;box-shadow:0 2px 12px rgba(0,0,0,.2)}#jbk[hidden]{display:none}.rt .map.o{background:#eef1f6;color:var(--ink);margin-top:-6px}
 </style>
 </head>
 <body>
@@ -158,8 +164,10 @@ html{-webkit-text-size-adjust:100%;overscroll-behavior:none}button,a,select,summ
       <button class="pill-s" onclick="navTo('plan')" id="mapSearch"><span id="mapSIc"></span>Where to?</button>
       <div class="mctl"><button onclick="zoomAt(1.3,MV.c.clientWidth/2,MV.c.clientHeight/2)" aria-label="Zoom in">+</button><button onclick="zoomAt(1/1.3,MV.c.clientWidth/2,MV.c.clientHeight/2)" aria-label="Zoom out">−</button><button onclick="MV.sel=null;fitMap(NET.stations.map(t=>[t.x,t.y]))" aria-label="Show whole network">⤢</button></div>
       <div id="near" class="near" aria-label="Nearby services"></div>
+      <button id="jbk" hidden onclick="navTo('journey')">Back to journey</button>
       <div id="sheet" class="sheet" hidden></div></section>
     <section class="page" id="page-alerts"><div class="ph"><h1>Alerts</h1><p>Disruptions and planned work.</p></div><div class="pad" id="alertList"><div class="empty">Loading…</div></div></section>
+    <section class="page" id="page-journey"><div class="ftop" style="padding-top:calc(var(--st) + 6px)"><button class="ib" aria-label="Back" onclick="jBack()" id="jBackBtn"></button><b id="jTitle">Journey</b><button class="ib" aria-label="Close" onclick="navTo('plan')" id="jClose"></button></div><div class="pad" id="jBody"></div></section>
     <section class="page" id="page-brickpass"><div class="ph"><h1>BrickPass</h1><p id="bpFares">Your City Metro fare card.</p></div><div class="pad" id="brickBody"></div></section>
     <section class="page" id="page-lines">
       <div class="ph"><h1>Lines</h1><p>Live service on every City Metro line.</p></div>
@@ -222,7 +230,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TABS=[['home','Directions','directions'],['map','Map','map'],['lines','Lines','lines'],['alerts','Alerts','alerts']];
 $('tabbar').innerHTML=TABS.map(([k,l,i])=>`<button class="tab" data-p="${k}" onclick="navTo('${k}')">${svg(i)}${l}</button>`).join('');
-$('menuBtn').innerHTML=svg('menu');$('planBack').innerHTML=svg('back');$('mapSIc').innerHTML=svg('search');$('swapBtn').innerHTML=svg('directions').replace('class="i"','class="i" style="transform:rotate(90deg)"');$('menuClose').innerHTML=svg('back');$('sIc').innerHTML=svg('search');
+$('menuBtn').innerHTML=svg('menu');$('planBack').innerHTML=svg('back');$('jBackBtn').innerHTML=svg('back');$('jClose').innerHTML=svg('close');$('mapSIc').innerHTML=svg('search');$('swapBtn').innerHTML=svg('directions').replace('class="i"','class="i" style="transform:rotate(90deg)"');$('menuClose').innerHTML=svg('back');$('sIc').innerHTML=svg('search');
 $('tiles').innerHTML=[['plan','Trip planner','Plan a trip by address or station','directions'],['map','System map','The full system map','map'],['alerts','Alerts','Disruptions and news','alerts'],['brickpass','BrickPass','Your pass and account','brickpass']]
  .map(([k,t,d,i])=>`<button class="tile" onclick="navTo('${k}')"><div class="ic">${svg(i)}</div><b>${t}</b><small>${d}</small></button>`).join('');
 const MENU=[['brickpass','BrickPass','brickpass'],['plan','Trip planner','directions'],['support','Send feedback','support'],'-',
@@ -244,7 +252,7 @@ function navTo(page,push=true){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.p===page));
   $('page-'+page).classList.add('active');current=page;
-  if(page==='map')mapShow();if(page==='alerts')loadAlerts();if(page==='brickpass')brickShow();if(page==='plan'){loadNet().catch(()=>{});showRecents()}
+  if(page==='map')mapShow();if(page==='alerts')loadAlerts();if(page==='journey')jRender();$('jbk').hidden=!(page==='map'&&JRM&&JR&&SHOW===JR);if(page==='brickpass')brickShow();if(page==='plan'){loadNet().catch(()=>{});showRecents()}
   if(push)history.pushState({page},'','?page='+page);
 }
 window.addEventListener('popstate',e=>navTo(e.state?.page||'home',false));
@@ -378,11 +386,37 @@ async function go(){
       const chips=legs.map(l=>l.type==='walk'?'<span class="rch walk">Walk</span>':`<span class="rch">${markOf(d.lines[l.line_id]||{name:l.line_id},'sm')}<b>${esc(lname(d.lines[l.line_id],l.line_id))}</b></span>`).join('<span style="color:#9aa3b2">›</span>');
       const steps=legs.map(l=>l.type==='walk'?`<li>Walk ${mins(l.seconds)} min<small>${esc(l.from.name)} to ${esc(l.to.name)}</small></li>`
         :`<li>Ride ${esc(lname(d.lines[l.line_id],l.line_id))}, ${mins(l.seconds)} min<small>${esc(l.from.name)} to ${esc(l.to.name)} · ${l.stops.length-1} stop${l.stops.length>2?'s':''}${l.headsign?' · toward '+esc(l.headsign):''}</small></li>`).join('');
-      window['_r'+i]={legs,lines:d.lines};
-      return`<details class="rt"${i===0?' open':''}><summary><div class="t">${mins(total)} min</div><div class="t2">${clock(start)} → ${clock(start+total*1000)}</div><div class="m">${names[k]} · ${r.transfers} transfer${r.transfers===1?'':'s'} · ${mins(wk)} min walking</div><div class="chips">${chips}</div></summary><ol>${steps}</ol><button class="map" onclick="showRoute(${i})">Show on map</button></details>`}).join('');
+      window['_r'+i]={legs,lines:d.lines,total,wk,transfers:r.transfers,toName:PL.to.name};
+      return`<details class="rt"${i===0?' open':''}><summary><div class="t">${mins(total)} min</div><div class="t2">${clock(start)} → ${clock(start+total*1000)}</div><div class="m">${names[k]} · ${r.transfers} transfer${r.transfers===1?'':'s'} · ${mins(wk)} min walking</div><div class="chips">${chips}</div></summary><ol>${steps}</ol><button class="map" onclick="startJourney(${i})">Start journey</button><button class="map o" onclick="showRoute(${i})">Show on map</button></details>`}).join('');
     res.innerHTML=(cards||'<div class="empty">No route found.</div>')+(cards&&W.mode!=='now'?'<p class="foot">Times are estimates from travel times. They do not use a timetable.</p>':'');if(cards)saveRecent()}
   catch(e){res.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-function showRoute(i){SHOW=window['_r'+i];navTo('map')}
+function showRoute(i){SHOW=window['_r'+i];SHOW.cur=null;JRM=false;navTo('map')}
+/* ═════ Step-by-step journey ═════ */
+let JR=null,JRM=false;
+const WALKP='<circle cx="13" cy="4" r="2"/><path d="M7 21l3-7 3 3v5M10 14l1-5 4 2 2 3M11 9L8 12"/>';
+function buildSteps(legs,lines){const st=[];legs.forEach((l,i)=>{
+  if(l.type==='walk')st.push({leg:i,kind:'walk',title:'Walk to '+l.to.name,sub:mins(l.seconds)+' min walk'});
+  else{const ln=lines[l.line_id]||{id:l.line_id,name:l.line_id};
+    st.push({leg:i,kind:'board',line:ln,title:'Board '+lname(ln,l.line_id),sub:'Toward '+(l.headsign||l.to.name)+' · at '+l.from.name});
+    st.push({leg:i,kind:'ride',line:ln,title:'Ride '+(l.stops.length-1)+' stop'+(l.stops.length>2?'s':''),sub:'Get off at '+l.to.name+' · about '+mins(l.seconds)+' min',stops:l.stops.map(x=>x.name)});
+    if(legs[i+1]&&legs[i+1].type==='ride')st.push({leg:i,kind:'transfer',title:'Transfer at '+l.to.name,sub:'Allow a few minutes to change vehicles'})}});
+  return st}
+function startJourney(i){const r=window['_r'+i];JR={...r,steps:buildSteps(r.legs,r.lines),n:0,cur:0};SHOW=null;navTo('journey')}
+function jBack(){if(JR&&JR.n>0&&JR.n<=JR.steps.length-1){JR.n--;jRender()}else navTo('plan')}
+function jGo(d){JR.n+=d;jRender()}
+function jMap(){SHOW=JR;JR.cur=JR.steps[JR.n].leg;JRM=true;navTo('map')}
+function jRender(){
+  const J=JR,box=$('jBody');if(!J)return;
+  if(J.n>=J.steps.length){$('jTitle').textContent='Journey complete';
+    box.innerHTML=`<div class="jdone"><div class="jck"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div><h1>Journey complete</h1><p>You've arrived at <b style="color:var(--ink)">${esc(J.toName)}</b>.</p>
+      <div class="jstat"><div><b>${mins(J.total)}</b><small>Minutes</small></div><div><b>${J.transfers}</b><small>Transfers</small></div><div><b>${mins(J.wk)}</b><small>Min walking</small></div></div>
+      <div class="jn" style="flex-direction:column"><button class="bb" onclick="PL.from=PL.to=null;$('fromIn').value=$('toIn').value='';$('results').innerHTML='';showRecents();navTo('plan')">Plan another trip</button><button class="bb o" onclick="SHOW=null;navTo('map')">Back to the map</button></div></div>`;return}
+  const st=J.steps[J.n];$('jTitle').textContent='Step '+(J.n+1)+' of '+J.steps.length;
+  const ic=st.kind==='walk'?`<div class="jw"><svg class="i" viewBox="0 0 24 24">${WALKP}</svg></div>`:st.kind==='transfer'?`<div class="jw"><svg class="i" viewBox="0 0 24 24">${P.directions}</svg></div>`:markOf(st.line,'');
+  box.innerHTML=`<div class="jprog"><i style="width:${(J.n+1)/J.steps.length*100}%"></i></div>
+    <div class="jcard"><div class="jic">${ic}</div><h2>${esc(st.title)}</h2><p>${esc(st.sub)}</p>${st.stops?`<ul class="jst">${st.stops.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>
+    <button class="bb o" onclick="jMap()">Show on map</button>
+    <div class="jn">${J.n>0?'<button class="bb o" onclick="jGo(-1)">Back</button>':''}<button class="bb" onclick="jGo(1)">${J.n===J.steps.length-1?'Finish':'Next'}</button></div>`}
 /* ═════ Map (drawn on a canvas) ═════ */
 const MV={x:0,y:0,k:1,ready:false,c:null,ptr:new Map(),moved:0,sel:null};
 const w2s=(x,y)=>[x*MV.k+MV.x,y*MV.k+MV.y];
@@ -395,7 +429,7 @@ async function mapShow(){
   const r=window.devicePixelRatio||1;c.width=c.clientWidth*r;c.height=c.clientHeight*r;
   if(!MV.ready){MV.ready=true;bindMap()}
   if(!PIN){const a=NET.stations;PIN={x:a.reduce((q,t)=>q+t.x,0)/a.length,y:a.reduce((q,t)=>q+t.y,0)/a.length}}
-  fitMap(SHOW?SHOW.legs.flatMap(l=>l.points):NET.stations.map(t=>[t.x,t.y]));$('sheet').hidden=true;$('near').classList.remove('hide');renderNear();
+  fitMap(SHOW?(SHOW.cur!=null&&SHOW.legs[SHOW.cur]?SHOW.legs[SHOW.cur].points:SHOW.legs.flatMap(l=>l.points)):NET.stations.map(t=>[t.x,t.y]));$('sheet').hidden=true;$('near').classList.remove('hide');renderNear();
   clearInterval(vt);if(SHOW){pollVeh();vt=setInterval(()=>{if($('page-map').classList.contains('active')&&!document.hidden)pollVeh()},10000)}}
 let PIN=null,vt=null;
 async function pollVeh(){try{NET.vehicles=await jget('/api/live');draw()}catch{}}
@@ -480,8 +514,8 @@ function draw(){
   const dim=SHOW?.35:1;ctx.globalAlpha=dim;
   for(const g of NET.segs){ctx.strokeStyle=NET.lineById[g.line_id]?.color||'#444';ctx.lineWidth=Math.min(7,Math.max(2.5,4*MV.k));polyline(ctx,g.pts)}
   ctx.globalAlpha=1;
-  if(SHOW)for(const l of SHOW.legs){ctx.save();ctx.lineWidth=Math.max(6,9*MV.k);
-    if(l.type==='walk'){ctx.strokeStyle='#5b6475';ctx.setLineDash([2,10])}else ctx.strokeStyle=SHOW.lines[l.line_id]?.color||'#134590';polyline(ctx,l.points);ctx.restore()}
+  if(SHOW)SHOW.legs.forEach((l,i)=>{ctx.save();ctx.globalAlpha=SHOW.cur!=null&&i!==SHOW.cur?.3:1;ctx.lineWidth=Math.max(6,9*MV.k);
+    if(l.type==='walk'){ctx.strokeStyle='#5b6475';ctx.setLineDash([2,10])}else ctx.strokeStyle=SHOW.lines[l.line_id]?.color||'#134590';polyline(ctx,l.points);ctx.restore()});
   ctx.font='600 12px Helvetica,Arial,sans-serif';const W=c.clientWidth,H=c.clientHeight,vis=NET.stations.map(t=>({t,p:w2s(t.x,t.y)})).filter(o=>o.p[0]>-20&&o.p[1]>-20&&o.p[0]<W+20&&o.p[1]<H+20);
   for(const{p}of vis){ctx.beginPath();ctx.arc(p[0],p[1],Math.min(7,Math.max(3,3.2*MV.k)),0,7);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#10151f';ctx.lineWidth=1.6;ctx.stroke()}
   if(MV.k>.5){const boxes=[];ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.fillStyle='#1c2430';
@@ -509,7 +543,7 @@ function tapMap(sx,sy){
 function fromMap(f){const it={...MV.sel};$('near').classList.remove('hide');PL[f]=it;$(f+'In').value=it.name;MV.sel=null;$('sheet').hidden=true;SHOW=null;navTo('plan');go()}
 /* ═════ BrickPass (fare card, from the MyBrickPass API) ═════ */
 let bpTok=localStorage.getItem('cm_bp')||'';
-async function bp(p,o={}){const r=await fetch(BP_API+p,{...o,headers:{'Content-Type':'application/json',...(bpTok?{Authorization:'Bearer '+bpTok}:{})}});
+async function bp(p,o={}){const tok=bpTok||(user&&user.idt)||'';const r=await fetch(BP_API+p,{...o,headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})}});
   const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'Request failed');e.status=r.status;throw e}return j}
 const usd=c=>(c<0?'-':'')+'$'+(Math.abs(c)/100).toFixed(2);
 const bpNote=(t,bad)=>{const n=$('bpMsg');if(n){n.textContent=t;n.className='bm'+(bad?' e':'');n.hidden=!t}};
@@ -521,12 +555,12 @@ const cardHtml=c=>`<div class="bc"><div class="bn">${esc(c.card_number)} · ${es
 async function brickShow(){
   const box=$('brickBody');
   bp('/fares').then(f=>{$('bpFares').textContent=f.fares.map(x=>x.fare_type.replace('_',' ')+' '+usd(x.price_cents_today)).join(' · ')+(f.special_day?' · '+(f.special_day.label||'Special fares today'):'')}).catch(()=>{});
-  if(!bpTok){box.innerHTML=`<div class="bc"><h2>Check a card balance</h2><input id="bpNum" placeholder="Card number (BP…)" autocomplete="off"/><button class="bb" style="width:100%" onclick="bpLookup()">Check balance</button><div id="bpOut"></div></div>
-    <div class="bc"><h2>Sign in to manage your cards</h2><input id="bpCard" placeholder="Card number (BP…)" autocomplete="off"/><input id="bpPin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password"/><button class="bb" style="width:100%" onclick="bpLogin()">Sign in</button></div>
+  if(!bpTok&&!user){box.innerHTML=`<div class="bc"><h2>Your cards</h2><p class="bn" style="margin-bottom:12px">Sign in with your City Metro account to see your BrickPass cards, add value and buy passes.</p><button class="bb" style="width:100%" onclick="signIn()">Sign in with City Metro account</button></div><div class="bc"><h2>Check a card balance</h2><input id="bpNum" placeholder="Card number (BP…)" autocomplete="off"/><button class="bb" style="width:100%" onclick="bpLookup()">Check balance</button><div id="bpOut"></div></div>
+    <div class="bc"><h2>Or use a card number and PIN</h2><input id="bpCard" placeholder="Card number (BP…)" autocomplete="off"/><input id="bpPin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password"/><button class="bb" style="width:100%" onclick="bpLogin()">Sign in</button></div>
     <div class="bm e" id="bpMsg" hidden></div><div class="foot">Need a card or PIN? <a href="${BRICK}" target="_blank" rel="noopener">Open MyBrickPass</a></div>`;return}
   box.innerHTML='<div class="empty">Loading your cards…</div>';
   try{const me=await bp('/me');box.innerHTML=(me.cards.map(cardHtml).join('')||'<div class="bc">No cards linked to your account yet. Link one on the MyBrickPass website.</div>')+`<div class="bm" id="bpMsg" hidden></div><button class="bb o" onclick="bpOut()">Sign out</button>`}
-  catch(e){if(e.status===401){bpOut();return}box.innerHTML=`<div class="bc"><h2>BrickPass is unavailable</h2><p class="bn">${esc(e.message)}</p><div class="brow"><a class="bb" style="text-decoration:none;text-align:center" href="${BRICK}" target="_blank" rel="noopener">Open MyBrickPass</a></div></div>`}}
+  catch(e){if(e.status===401&&bpTok){bpOut();return}if(e.status===401){box.innerHTML='<div class="bc"><h2>Please sign in again</h2><p class="bn">Your City Metro session ended or BrickPass does not accept it yet.</p><div class="brow"><button class="bb" onclick="signOut();signIn()">Sign in again</button></div></div>';return}box.innerHTML=`<div class="bc"><h2>BrickPass is unavailable</h2><p class="bn">${esc(e.message)}</p><div class="brow"><a class="bb" style="text-decoration:none;text-align:center" href="${BRICK}" target="_blank" rel="noopener">Open MyBrickPass</a></div></div>`}}
 async function bpLookup(){const n=$('bpNum').value.trim().toUpperCase(),o=$('bpOut');if(!n)return;o.innerHTML='';
   try{const{card}=await bp('/cards/lookup?card_number='+encodeURIComponent(n));o.innerHTML=`<div class="bm">${esc(card.card_number)}: ${usd(card.balance_cents)}${card.pass_type?' · '+esc(card.pass_type)+' pass':''} · ${esc(card.status)}</div>`}catch(e){o.innerHTML=`<div class="bm e">${esc(e.message)}</div>`}}
 async function bpLogin(){try{const j=await bp('/auth/card-login',{method:'POST',body:JSON.stringify({card_number:$('bpCard').value.trim().toUpperCase(),pin:$('bpPin').value})});bpTok=j.token;localStorage.setItem('cm_bp',bpTok);brickShow()}catch(e){bpNote(e.message,1)}}
@@ -549,7 +583,7 @@ async function loadAlerts(){
 (async()=>{
   const back=await handleCallback();user=readSession();renderAuth();
   const w=back||new URLSearchParams(location.search).get('page');
-  const al={transit:'plan'},pg=al[w]||w;navTo(['support','lines','map','plan','alerts','brickpass'].includes(pg)?pg:'home',false);
+  const al={transit:'plan'},pg=al[w]||w;navTo(['support','lines','map','plan','alerts','brickpass','journey'].includes(pg)?pg:'home',false);
 })();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script>
