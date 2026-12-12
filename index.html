@@ -135,6 +135,7 @@ img.lm{object-fit:contain}.lm.img{background:none!important}
 .pcard small{opacity:.8;font-size:14px}.pb{font-size:48px;font-weight:700;letter-spacing:-.02em;margin:2px 0 22px}.pn{font-size:17px;letter-spacing:.12em;opacity:.9}.pp{margin-top:10px;font-size:14px;background:rgba(255,255,255,.18);border-radius:12px;padding:8px 12px;display:inline-block}
 .fch{display:inline-block;background:#eef3fb;color:var(--ink);border-radius:999px;padding:6px 12px;margin:8px 6px 0 0;font-size:14px}.fch b{margin-left:4px}.fch.sp{background:#fef3c7;color:#78350f}.bc h2{color:var(--muted);font-size:13px;letter-spacing:.05em;text-transform:uppercase}
 .sh{font-size:20px;padding:0 4px;margin-top:4px}.hl{display:block;text-decoration:none;color:var(--ink);padding:14px 0;border-top:1px solid var(--line)}.hl:first-of-type{border-top:0}.hl b{display:block;font-size:17px;color:var(--blue)}.hl span{display:block;color:var(--muted);font-size:15px;line-height:1.4;margin-top:2px}
+.lm.lr svg{width:24px;height:24px}.hl.bc{padding:16px 18px;border-top:0}
 </style>
 </head>
 <body>
@@ -174,12 +175,17 @@ img.lm{object-fit:contain}.lm.img{background:none!important}
       <div id="sheet" class="sheet" hidden></div></section>
     
     <section class="page" id="page-journey"><div class="ftop" style="padding-top:calc(var(--st) + 6px)"><button class="ib" aria-label="Back" onclick="jBack()" id="jBackBtn"></button><b id="jTitle">Journey</b><button class="ib" aria-label="Close" onclick="navTo('plan')" id="jClose"></button></div><div class="pad" id="jBody"></div></section>
+    <section class="page" id="page-access"><div class="ph"><h1>Accessibility</h1><p>City Metro is accessible for everyone.</p></div>
+      <div class="pad"><div class="bc"><h2>100% accessible</h2><p style="font-size:17px;line-height:1.5">Every City Metro station, rail line and bus route is fully accessible. Everyone can travel with us, with no exceptions.</p></div>
+        <h3 class="sh">Live accessibility alerts</h3><div id="accAlerts" style="display:flex;flex-direction:column;gap:12px"><div class="empty">Loading…</div></div>
+        <h3 class="sh">Elevators and escalators</h3><div id="accList" style="border-radius:22px;overflow:hidden"></div>
+        <div class="bc"><h2>Need help?</h2><a class="hl" href="tel:+12139005845"><b>Call 213-900-5845</b><span>Ask about an accessible trip or report a problem.</span></a><a class="hl" href="#" onclick="navTo('support');return false"><b>Contact Support</b><span>Send us a message about accessibility.</span></a></div></div></section>
     <section class="page" id="page-brickpass"><div class="ph"><h1>BrickPass</h1><p id="bpFares">Your City Metro fare card.</p></div><div class="pad" id="brickBody"></div></section>
     <section class="page" id="page-lines"><div class="ph"><h1>Lines &amp; Alerts</h1><p>Live service, disruptions and planned work.</p></div>
       <div class="pad"><h3 class="sh">Active alerts</h3><div id="alertList" style="display:flex;flex-direction:column;gap:12px"><div class="empty">Loading…</div></div>
-        <h3 class="sh">Lines</h3><div id="lines" style="border-radius:22px;overflow:hidden"><div class="empty">Loading…</div></div>
-        <h3 class="sh" id="accSec">Accessibility</h3><div id="accList" style="border-radius:22px;overflow:hidden"></div>
-        <p class="bn" style="padding:0 6px">Elevator and escalator status updates with the rest of the system. For help planning an accessible trip, call <a href="tel:+12139005845">213-900-5845</a>.</p></div></section>
+        <h3 class="sh">Rail lines</h3><div id="lines" style="border-radius:22px;overflow:hidden"><div class="empty">Loading…</div></div>
+        <h3 class="sh">Bus routes</h3><div id="busLines" style="border-radius:22px;overflow:hidden"></div>
+        <a class="hl bc" href="#" onclick="navTo('access');return false"><b>Accessibility</b><span>Elevators, escalators and accessible service alerts</span></a></div></section>
     <section class="page" id="page-support"><div class="ph"><h1>Contact Support</h1><p>Get help with your City Metro trip.</p></div>
       <div class="sf">
         <div class="bc"><h2>Fastest ways to get help</h2>
@@ -240,7 +246,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const TABS=[['home','Home','home'],['map','Map','map'],['lines','Lines & Alerts','lines'],['brickpass','BrickPass','brickpass']];
 $('tabbar').innerHTML=TABS.map(([k,l,i])=>`<button class="tab" data-p="${k}" onclick="navTo('${k}')">${svg(i)}${l}</button>`).join('');
 $('menuBtn').innerHTML=svg('menu');$('planBack').innerHTML=svg('back');$('jBackBtn').innerHTML=svg('back');$('jClose').innerHTML=svg('close');$('mapSIc').innerHTML=svg('search');$('swapBtn').innerHTML=svg('directions').replace('class="i"','class="i" style="transform:rotate(90deg)"');$('menuClose').innerHTML=svg('back');$('sIc').innerHTML=svg('search');
-$('tiles').innerHTML=[['plan','Trip planner','Plan a trip by address or station','directions'],['map','System map','The full system map','map'],['lines','Lines & alerts','Service status and disruptions','lines'],['support','Contact Support','FAQ, AI assistant and help','support'],['brickpass','BrickPass','Your pass and account','brickpass']]
+$('tiles').innerHTML=[['plan','Trip planner','Plan a trip by address or station','directions'],['map','System map','The full system map','map'],['lines','Lines & alerts','Service status and disruptions','lines'],['support','Contact Support','FAQ, AI assistant and help','support'],['access','Accessibility','Elevators, escalators and alerts','access'],['brickpass','BrickPass','Your pass and account','brickpass']]
  .map(([k,t,d,i])=>`<button class="tile" onclick="navTo('${k}')"><div class="ic">${svg(i)}</div><b>${t}</b><small>${d}</small></button>`).join('');
 const MENU=[['plan','Trip planner','directions'],['support','Contact Support','support'],['https://support.citymetro.xyz','Support center and FAQ','globe'],'-',
  ['access','Accessibility','access'],['https://auth.citymetro.xyz/if/user/settings','Settings','gear'],'-',
@@ -258,11 +264,10 @@ let current='home';
 function menu(o){$('menu').classList.toggle('open',o)}
 function navTo(page,push=true){
   menu(false);
-  if(page==='access'){navTo('lines');setTimeout(()=>$('accSec').scrollIntoView({behavior:'smooth'}),80);return}
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.p===page));
   $('page-'+page).classList.add('active');current=page;
-  if(page==='map')mapShow();if(page==='lines')loadAlerts();if(page==='journey')jRender();$('jbk').hidden=!(page==='map'&&JRM&&JR&&SHOW===JR);if(page==='brickpass')brickShow();if(page==='plan'){loadNet().catch(()=>{});showRecents()}
+  if(page==='map')mapShow();if(page==='lines'||page==='access')loadAlerts();if(page==='journey')jRender();$('jbk').hidden=!(page==='map'&&JRM&&JR&&SHOW===JR);if(page==='brickpass')brickShow();if(page==='plan'){loadNet().catch(()=>{});showRecents()}
   if(push)history.pushState({page},'','?page='+page);
 }
 window.addEventListener('popstate',e=>navTo(e.state?.page||'home',false));
@@ -284,17 +289,20 @@ async function loadStatus(){
   try{
     const[s,a]=await Promise.all([fetch(CFG.alertsApi+'/api/status').then(r=>r.json()),fetch(CFG.alertsApi+'/api/announcement').then(r=>r.json()).catch(()=>null)]);
     $('overall').textContent=OVERALL[s.overall]?'· '+OVERALL[s.overall]:'';
-    const all=(s.lineStatuses||[]).filter(l=>!isAccess(l)&&isLine(l));const acc=(s.lineStatuses||[]).filter(isAccess);$('accList').innerHTML=acc.map(l=>{const[lab,cls]=STATUS[l.status]||STATUS.operational;return`<div class="row"><div class="n">${esc(l.name)}</div><div class="st ${cls}">${lab}</div></div>`}).join('')||'<div class="empty">No elevator or escalator status to show right now.</div>';
+    const all=(s.lineStatuses||[]).filter(l=>!isAccess(l)&&isLine(l));const acc=(s.lineStatuses||[]).filter(isAccess);ACC.clear();acc.forEach(l=>ACC.add(l.id));ACCBAD=acc.filter(l=>l.status&&l.status!=='operational');$('accList').innerHTML=acc.map(l=>{const[lab,cls]=STATUS[l.status]||STATUS.operational;return`<div class="row"><div class="n">${esc(l.name)}</div><div class="st ${cls}">${lab}</div></div>`}).join('')||'<div class="empty">No elevator or escalator status to show right now.</div>';
     all.forEach(l=>{LINES[l.id]=l.name;const im=findImg(l);if(im){IMGS[String(l.id).toLowerCase()]=im;IMGS[slugN(l)]=im}});
     $('pager').innerHTML=[...all].sort((x,y)=>(RANK[y.status]||0)-(RANK[x.status]||0)).slice(0,8).map(l=>{
       const bg=l.color||'#444',[lab]=STATUS[l.status]||STATUS.operational;
       return`<div class="lc" style="background:${esc(bg)};color:${l.text_color||textOn(bg)}"><div class="big">${isBus(l)?markOf(l,'pg'):railImg(l,'pg')}</div><div><div class="nm">${esc(isBus(l)?shortOf2(l):l.name)}</div><div class="sv">${lab}</div></div></div>`}).join('')||'<div class="lc"><div class="nm">No lines to show.</div></div>';
     const n=$('pager').children.length;$('dots').innerHTML=Array.from({length:n},(_, i)=>`<i class="${i?'':'on'}"></i>`).join('');
-    $('lines').innerHTML=all.map(l=>{
-      const[lab,cls]=STATUS[l.status]||STATUS.operational,ico=isBus(l)?markOf(l,'lr'):railImg(l,'lr');
-      return`<div class="row">${ico}<div class="n">${esc(isBus(l)?shortOf2(l):l.name)}</div><div class="st ${cls}">${lab}</div></div>`}).join('')||'<div class="empty">No lines to show.</div>';
+    const lrow=l=>{const[lab,cls]=STATUS[l.status]||STATUS.operational,ico=isBus(l)?markOf(l,'lr'):railImg(l,'lr');
+      return`<div class="row">${ico}<div class="n">${esc(isBus(l)?shortOf2(l):l.name)}</div><div class="st ${cls}">${lab}</div></div>`};
+    const nat=(x,y)=>String(x.name).localeCompare(String(y.name),undefined,{numeric:true});
+    $('lines').innerHTML=all.filter(l=>!isBus(l)).sort(nat).map(lrow).join('')||'<div class="empty">No rail lines to show.</div>';
+    $('busLines').innerHTML=all.filter(isBus).sort(nat).map(lrow).join('')||'<div class="empty">No bus routes to show.</div>';
+    if($('page-access').classList.contains('active'))loadAlerts();
     $('announce').innerHTML=a?.text?`<div class="banner ${esc(a.type)}"><div><b>${a.type==='critical'?'Critical alert':a.type==='warning'?'Service notice':'Service news'}</b><p>${esc(a.text)}</p></div>${a.link?`<a href="${esc(a.link)}" target="_blank" rel="noopener">Learn more</a>`:''}</div>`:'';
-  }catch{$('pager').innerHTML='<div class="lc"><div class="nm">Live status is unavailable right now.</div></div>';$('lines').innerHTML='<div class="empty">Live status is unavailable right now.</div>'}
+  }catch{$('pager').innerHTML='<div class="lc"><div class="nm">Live status is unavailable right now.</div></div>';$('lines').innerHTML='<div class="empty">Live status is unavailable right now.</div>';$('busLines').innerHTML=''}
 }
 $('pager').addEventListener('scroll',e=>{const i=Math.round(e.target.scrollLeft/e.target.clientWidth);[...$('dots').children].forEach((d,k)=>d.classList.toggle('on',k===i))},{passive:true});
 loadStatus();setInterval(loadStatus,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadStatus()});
@@ -338,6 +346,7 @@ async function send(e){
   btn.disabled=false;btn.textContent='Send message';
 }
 /* ═════ Network data (from the trip planner API) ═════ */
+const ACC=new Set();let ACCBAD=[];
 let NET=null,STREETS=[],POIS=[],LINES={};
 const safe=j=>{try{return JSON.parse(j)}catch{return[]}};
 async function jget(p,base=API){const r=await fetch(base+p);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Could not load data');return j}
@@ -444,7 +453,7 @@ async function mapShow(){
   clearInterval(vt);if(SHOW){pollVeh();vt=setInterval(()=>{if($('page-map').classList.contains('active')&&!document.hidden)pollVeh()},10000)}}
 let PIN=null,vt=null;
 async function pollVeh(){try{NET.vehicles=await jget('/api/live');draw()}catch{}}
-const BUSP='<rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M7 20v-3M17 20v-3"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/>',TRAINP='<rect x="6" y="3" width="12" height="15" rx="3"/><path d="M6 11h12M9 21l2-3M15 21l-2-3"/>';
+const BUSP='<path d="M8 6v6M15 6v6M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',TRAINP='<rect x="6" y="3" width="12" height="15" rx="3"/><path d="M6 11h12M9 21l2-3M15 21l-2-3"/>';
 const isBus=l=>/bus/i.test(String((l&&(l.type||l.mode||l.kind||l.category))||''));
 const shortOf2=l=>{if(!l)return'';const id=String(l.id||''),nm=String(l.name||'').trim();
   if(isBus(l)){const n=/^\d+[a-z]?$/i.test(id)?id:(nm.match(/\d+[a-z]?/i)||[])[0];return n?'Line '+n.toUpperCase():nm}return nm};
@@ -503,7 +512,7 @@ async function renderNear(){
     const num=String(r.l.id).match(/^\d+[a-z]?$/i)||String(r.l.name).match(/^(?:line\s*|route\s*)?(\d+[a-z]?)$/i),
       lead=bus&&num?`<div class="rn"><small>Line</small>${esc((num[1]||num[0]).toUpperCase())}</div>`:bus?`<div class="rn">${markOf(r.l,'xl')}</div>`:lineMark(r.l.id).replace('class="lm','class="lm xl');
     return`<button class="sv" data-i="${i}">${lead}<div class="sd"><b>→ ${esc(r.dest||'In service')}</b><small>${esc(r.t.name)} · ${walk(r.d)} min walk</small></div>
-      <div class="se"><div>${r.eta?`<b>${r.eta}</b><small>minutes</small>`:'<small>No live<br>vehicle</small>'}</div><i class="kd">${svg(bus?'directions':'lines')}</i></div></button>`}).join('')||'<div class="empty">No services to show here.</div>';
+      <div class="se"><div>${r.eta?`<b>${r.eta}</b><small>minutes</small>`:'<small>No live<br>vehicle</small>'}</div><i class="kd"><svg class="i" viewBox="0 0 24 24">${bus?BUSP:TRAINP}</svg></i></div></button>`}).join('')||'<div class="empty">No services to show here.</div>';
   $('svcs').querySelectorAll('.sv').forEach(b=>b.onclick=()=>openStation(list[b.dataset.i].t))}
 async function openStation(t){
   MV.sel={name:t.name,x:t.x,y:t.y,sid:t.id};draw();$('near').classList.add('hide');
@@ -591,12 +600,15 @@ async function loadAlerts(){
     const when=i=>i?new Date(i).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
     const items=[...(Array.isArray(inc)?inc:[]).filter(i=>i.status!=='resolved').map(i=>({pill:(i.level||'minor'),tag:(i.level||'minor')+' incident',i,when:'Updated '+when(i.updatedAt)})),
       ...(Array.isArray(mnt)?mnt:[]).filter(m=>m.status==='in_progress'||m.status==='scheduled').map(m=>({pill:'maint',tag:m.status==='in_progress'?'Maintenance in progress':'Scheduled maintenance',i:m,when:(m.status==='in_progress'?'Ends ':'Starts ')+when(m.status==='in_progress'?m.endTime:m.startTime)}))];
-    box.innerHTML=items.map(x=>`<div class="al"><span class="pill ${esc(x.pill)}">${esc(x.tag)}</span><b>${esc(x.i.title)}</b><p>${esc(x.i.description||'')}</p><p style="margin-top:8px">${esc(nm(x.i.affectedLines))} · ${esc(x.when)}</p></div>`).join('')||'<div class="empty">No active alerts. Service is running normally.</div>'}
-  catch{box.innerHTML='<div class="empty">Alerts are unavailable right now.</div>'}}
+    const card=x=>`<div class="al"><span class="pill ${esc(x.pill)}">${esc(x.tag)}</span><b>${esc(x.i.title)}</b><p>${esc(x.i.description||'')}</p><p style="margin-top:8px">${esc(nm(x.i.affectedLines))} · ${esc(x.when)}</p></div>`;
+    box.innerHTML=items.map(card).join('')||'<div class="empty">No active alerts. Service is running normally.</div>';
+    const acc=items.filter(x=>(x.i.affectedLines||[]).some(id=>ACC.has(id))||/elevator|escalator|accessib/i.test((x.i.title||'')+' '+(x.i.description||'')));
+    const bad=ACCBAD.map(l=>`<div class="al"><span class="pill maint">${esc((STATUS[l.status]||STATUS.operational)[0])}</span><b>${esc(l.name)}</b><p>Elevator or escalator status</p></div>`).join('');
+    if($('accAlerts'))$('accAlerts').innerHTML=bad+acc.map(card).join('')||'<div class="empty">No accessibility alerts right now. Elevators and escalators are running normally.</div>';}  catch{box.innerHTML='<div class="empty">Alerts are unavailable right now.</div>'}}
 (async()=>{
   const back=await handleCallback();user=readSession();renderAuth();
   const w=back||new URLSearchParams(location.search).get('page');
-  const al={transit:'plan',alerts:'lines',access:'lines'},pg=al[w]||w;navTo(['support','lines','map','plan','brickpass','journey'].includes(pg)?pg:'home',false);
+  const al={transit:'plan',alerts:'lines'},pg=al[w]||w;navTo(['support','lines','map','plan','brickpass','journey','access'].includes(pg)?pg:'home',false);
 })();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script>
