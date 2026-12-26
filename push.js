@@ -13,7 +13,7 @@
   };
 
   try {
-    const reg = (await navigator.serviceWorker.getRegistration()) || (await navigator.serviceWorker.register('/sw-push.js'));
+    const reg = await navigator.serviceWorker.register(window.CM_PUSH_SW || '/sw-push.js');
     await navigator.serviceWorker.ready;
     const [{ key }, lines, current] = await Promise.all([
       fetch(API + '/api/push/key').then(r => r.json()),
