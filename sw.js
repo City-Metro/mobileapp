@@ -1,6 +1,6 @@
 // City Metro PWA: network first for our own files, cache only as the offline fallback.
-importScripts('/sw-push.js');
-const CACHE = 'city-metro-shell-v3';
+importScripts('/sw-push.js?v=2');
+const CACHE = 'city-metro-shell-v4';
 const SHELL = ['/', '/index.html', '/manifest.json', '/icons/icon-192.png', '/icons/logo.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(SHELL.map(u => c.add(u)))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
