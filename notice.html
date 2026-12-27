@@ -50,6 +50,10 @@ $('nBody').textContent = q.get('body') || '';
 $('nAt').textContent = q.get('at') ? 'Received ' + when(q.get('at')) : '';
 if (id) { $('link').href = `${SITE}/${kind}.html?id=${encodeURIComponent(id)}`; $('link').hidden = false; $('link').textContent = `View the ${kind}`; }
 
+// The alert opens on top of the app; this page goes home underneath, so closing it never leaves a blank screen.
+$('link').target = '_blank';
+$('link').addEventListener('click', () => setTimeout(() => location.replace('/'), 1000));
+
 (async () => {
   const box = $('now');
   const add = (tag, text, cls) => box.appendChild(Object.assign(document.createElement(tag), { textContent: text, className: cls || '' }));
